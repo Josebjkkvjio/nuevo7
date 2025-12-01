@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Credential Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-start:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-stop {
+            background: #ff4444;
+            color: white;
+        }
+
+        .btn-stop:hover {
+            background: #cc0000;
+        }
+
+        .btn-clear {
+            background: #888;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #666;
+        }
+
+        .status-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .status-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .status-value {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .logs-container {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .log-time {
+            color: #888;
+            margin-right: 10px;
+        }
+
+        .log-info { color: #4CAF50; }
+        .log-error { color: #f44336; }
+        .log-success { color: #2196F3; }
+
+        .results-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f0f8ff;
+            border-radius: 8px;
+            border: 2px solid #2196F3;
+        }
+
+        .results-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #2196F3;
+        }
+
+        .credential-item {
+            background: white;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .connection-status.disconnected {
+            background: #f44336;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .running-indicator {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">🟢 Conectado</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Login Credential Tester</h1>
+            <p>Sistema optimizado para alta concurrencia</p>
+        </div>
+
+        <div class="content">
+            <div class="warning-box">
+                ⚠️ <strong>Límite:</strong> Máximo 100 credenciales por test. El servidor soporta hasta 50 tests simultáneos.
+            </div>
+
+            <div class="form-group">
+                <label for="targetUrl">🌐 URL Objetivo:</label>
+                <input type="text" id="targetUrl" placeholder="https://ejemplo.com/login">
+            </div>
+
+            <div class="form-group">
+                <label for="credentials">🔑 Credenciales (máximo 100, formato: email:password):</label>
+                <textarea id="credentials" rows="10" placeholder="usuario1@gmail.com:password123
+usuario2@hotmail.com:password456
+usuario3@yahoo.com:password789"></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-start" id="startBtn" onclick="startTest()">▶️ Iniciar Test</button>
+                <button class="btn-stop" id="stopBtn" onclick="stopTest()" disabled>⏹️ Detener</button>
+                <button class="btn-clear" onclick="clearLogs()">🗑️ Limpiar Logs</button>
+            </div>
+
+            <div class="status-box">
+                <div class="status-item">
+                    <span class="status-label">Estado:</span>
+                    <span class="status-value" id="status">Esperando...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Progreso:</span>
+                    <span class="status-value" id="progress">0 / 0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Credencial Actual:</span>
+                    <span class="status-value" id="current">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Éxitos:</span>
+                    <span class="status-value" style="color: #4CAF50;" id="success">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Fallidos:</span>
+                    <span class="status-value" style="color: #f44336;" id="failed">0</span>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%">0%</div>
+                </div>
+            </div>
+
+            <div id="resultsContainer"></div>
+
+            <h3 style="margin-bottom: 15px; color: #333;">📊 Logs en Tiempo Real:</h3>
+            <div class="logs-container" id="logsContainer">
+                <div class="log-entry log-info">
+                    <span class="log-time">[--:--:--]</span>
+                    <span>Sistema listo. Esperando instrucciones...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let updateInterval = null;
+        let heartbeatInterval = null;
+        let sessionId = localStorage.getItem('session_id') || generateSessionId();
+
+        function generateSessionId() {
+            const id = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('session_id', id);
+            return id;
+        }
+
+        async function startTest() {
+            const targetUrl = document.getElementById('targetUrl').value.trim();
+            const credentials = document.getElementById('credentials').value.trim();
+
+            if (!targetUrl || !credentials) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            // Validar cantidad de credenciales
+            const lines = credentials.split('\n').filter(l => l.trim() && l.includes(':'));
+            if (lines.length > 100) {
+                alert('❌ Máximo 100 credenciales por test');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        target_url: targetUrl, 
+                        credentials: credentials,
+                        session_id: sessionId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('startBtn').disabled = true;
+                    document.getElementById('stopBtn').disabled = false;
+                    startStatusUpdates();
+                    startHeartbeat();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error de conexión: ' + error.message);
+            }
+        }
+
+        async function stopTest() {
+            try {
+                await fetch('/api/stop', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: sessionId })
+                });
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                stopStatusUpdates();
+                stopHeartbeat();
+            } catch (error) {
+                console.error('Error deteniendo test:', error);
+            }
+        }
+
+        function startStatusUpdates() {
+            updateInterval = setInterval(updateStatus, 3000);  // Cada 3 segundos (antes 2)
+        }
+
+        function stopStatusUpdates() {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+        }
+
+        function startHeartbeat() {
+            heartbeatInterval = setInterval(async () => {
+                try {
+                    await fetch('/api/heartbeat', { 
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ session_id: sessionId })
+                    });
+                    updateConnectionStatus(true);
+                } catch (error) {
+                    console.error('Error en heartbeat:', error);
+                    updateConnectionStatus(false);
+                }
+            }, 15000);  // Cada 15 segundos (antes 10)
+        }
+
+        function stopHeartbeat() {
+            if (heartbeatInterval) {
+                clearInterval(heartbeatInterval);
+                heartbeatInterval = null;
+            }
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (connected) {
+                statusEl.textContent = '🟢 Conectado';
+                statusEl.classList.remove('disconnected');
+            } else {
+                statusEl.textContent = '🔴 Desconectado';
+                statusEl.classList.add('disconnected');
+            }
+        }
+
+        window.addEventListener('beforeunload', () => {
+            stopHeartbeat();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopHeartbeat();
+            } else if (updateInterval) {
+                startHeartbeat();
+            }
+        });
+
+        async function updateStatus() {
+            try {
+                const response = await fetch(`/api/status?session_id=${sessionId}`);
+                const data = await response.json();
+
+                document.getElementById('status').textContent = data.running ? '▶️ Ejecutando...' : '⏸️ Detenido';
+                document.getElementById('status').className = data.running ? 'status-value running-indicator' : 'status-value';
+                
+                document.getElementById('progress').textContent = `${data.progress} / ${data.total}`;
+                document.getElementById('current').textContent = data.current || '-';
+                document.getElementById('success').textContent = data.results.success;
+                document.getElementById('failed').textContent = data.results.failed;
+
+                const percentage = data.total > 0 ? (data.progress / data.total * 100).toFixed(1) : 0;
+                document.getElementById('progressBar').style.width = percentage + '%';
+                document.getElementById('progressBar').textContent = percentage + '%';
+
+                updateLogs(data.logs);
+                updateResults(data.results.valid_credentials);
+
+                if (!data.running && updateInterval) {
+                    document.getElementById('startBtn').disabled = false;
+                    document.getElementById('stopBtn').disabled = true;
+                    stopStatusUpdates();
+                    stopHeartbeat();
+                }
+
+                updateConnectionStatus(true);
+            } catch (error) {
+                console.error('Error actualizando estado:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        function updateLogs(logs) {
+            const container = document.getElementById('logsContainer');
+            container.innerHTML = '';
+
+            logs.forEach(log => {
+                const entry = document.createElement('div');
+                entry.className = `log-entry log-${log.type}`;
+                entry.innerHTML = `<span class="log-time">[${log.time}]</span><span>${log.message}</span>`;
+                container.appendChild(entry);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateResults(credentials) {
+            const container = document.getElementById('resultsContainer');
+
+            if (credentials.length > 0) {
+                let html = '<div class="results-box">';
+                html += '<div class="results-title">✅ Credenciales Válidas Encontradas:</div>';
+                credentials.forEach(cred => {
+                    html += `<div class="credential-item">🔓 ${cred.username}:${cred.password}</div>`;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '';
+            }
+        }
+
+        async function clearLogs() {
+            try {
+                await fetch('/api/clear', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: sessionId })
+                });
+                document.getElementById('logsContainer').innerHTML = '<div class="log-entry log-info"><span class="log-time">[--:--:--]</span><span>Logs limpiados</span></div>';
+                document.getElementById('resultsContainer').innerHTML = '';
+            } catch (error) {
+                console.error('Error limpiando logs:', error);
+            }
+        }
+
+        // Iniciar actualizaciones periódicas al cargar
+        updateStatus();
+    </script>
+</body>
+</html>
